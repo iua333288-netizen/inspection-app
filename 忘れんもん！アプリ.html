@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <title>点検道具リスト</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+
+  <!-- PWA 用 -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#ffffff">
+
+  <style>
+    body {
+      font-family: system-ui, sans-serif;
+      margin: 10px;
+      background: #f5f5f5;
+    }
+    .item {
+      background: #fff;
+      margin-bottom: 8px;
+      border-radius: 6px;
+      padding: 10px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+    .title {
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tools {
+      margin-top: 6px;
+      padding-left: 16px;
+      display: none;
+      font-size: 14px;
+    }
+    .tool-img {
+      margin-top: 6px;
+      width: 200px;
+      border-radius: 6px;
+      display: none;
+      cursor: pointer;
+    }
+    .note {
+      margin-top: 6px;
+      padding: 6px;
+      background: #fff8d6;
+      border-left: 4px solid #f0c000;
+      border-radius: 4px;
+      display: none;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <h1>点検道具リスト</h1>
+  <div id="list"></div>
+
+  <script>
+    // ★ 点検データ（写真＋注意事項付き）
+    const data = [
+      {
+        name: "トンネル照明点検",
+        tools: [
+          { 
+            name: "絶縁手袋", 
+            img: "images/絶縁手袋.jpg",
+            note: "破れ・硬化がないか必ず事前確認。雨天時は滑りやすいため注意。"
+          },
+          { 
+            name: "テスター", 
+            img: "images/テスター.jpg",
+            note: "導通チェック前に必ずレンジを確認。誤測定によるヒューズ切れに注意。"
+          },
+          { 
+            name: "脚立", 
+            img: "images/脚立.jpg",
+            note: "設置は水平な場所で。伸縮部のロックを必ず確認すること。"
+          },
+          { 
+            name: "予備ランプ", 
+            img: "images/予備ランプ.jpg",
+            note: "ガラス部の割れに注意。交換時は電源断を必ず確認。"
+          }
+        ]
+      },
+      {
+        name: "非常電話点検",
+        tools: [
+          { 
+            name: "絶縁手袋", 
+            img: "images/絶縁手袋.jpg",
+            note: "汚れが付着していると絶縁性能が低下するため清掃して使用。"
+          },
+          { 
+            name: "テスター", 
+            img: "images/テスター.jpg",
+            note: "通信線測定時は他の電源線と誤接続しないよう注意。"
+          },
+          { 
+            name: "六角レンチ", 
+            img: "images/六角レンチ.jpg",
+            note: "サイズ違いはネジ頭を潰す原因になるため必ず適正サイズを使用。"
+          }
+        ]
+      }
+    ];
+
+    const listEl = document.getElementById("list");
+
+    data.forEach(item => {
+      const container = document.createElement("div");
+      container.className = "item";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = item.name;
+
+      const toolsDiv = document.createElement("div");
+      toolsDiv.className = "tools";
+
+      // 道具リストを作成
+      item.tools.forEach(t => {
+        const li = document.createElement("div");
+        li.textContent = "・" + t.name;
+        li.style.cursor = "pointer";
+
+        // 写真
+        const img = document.createElement("img");
+        img.src = t.img;
+        img.className = "tool-img";
+
+        // 注意事項
+        const note = document.createElement("div");
+        note.className = "note";
+        note.textContent = t.note;
+
+        // 道具名タップ → 写真表示
+        li.addEventListener("click", () => {
+          img.style.display = img.style.display === "block" ? "none" : "block";
+          if (img.style.display === "none") {
+            note.style.display = "none";
+          }
+        });
+
+        // 写真タップ → 注意事項表示
+        img.addEventListener("click", () => {
+          note.style.display = note.style.display === "block" ? "none" : "block";
+        });
+
+        toolsDiv.appendChild(li);
+        toolsDiv.appendChild(img);
+        toolsDiv.appendChild(note);
+      });
+
+      // 点検名タップで道具一覧表示＋閉じるときにリセット
+      title.addEventListener("click", () => {
+        const isOpen = toolsDiv.style.display === "block";
+
+        if (isOpen) {
+          toolsDiv.style.display = "none";
+
+          // 中の写真と注意事項を全部閉じる
+          const imgs = toolsDiv.querySelectorAll(".tool-img");
+          const notes = toolsDiv.querySelectorAll(".note");
+
+          imgs.forEach(img => img.style.display = "none");
+          notes.forEach(note => note.style.display = "none");
+
+        } else {
+          toolsDiv.style.display = "block";
+        }
+      });
+
+      container.appendChild(title);
+      container.appendChild(toolsDiv);
+      listEl.appendChild(container);
+    });
+  </script>
+
+  <!-- PWA: Service Worker 登録 -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('service-worker.js');
+    }
+  </script>
+</body>
+</html>
